@@ -13,7 +13,7 @@ login_manager = LoginManager()
 def create_app():
     app = Flask(__name__)
     app.config['SECRET_KEY'] = "secretkey"
-    app.config['MONGO_URI'] = "mongodb+srv://GreenThenics:root@cluster0.2muhvr7.mongodb.net/form_db?retryWrites=true&w=majority&appName=Cluster0"
+    app.config['MONGO_URI'] = "mongodb+srv://<username>:<password>@cluster0.2muhvr7.mongodb.net/form_db?retryWrites=true&w=majority&appName=Cluster0"
     app.config['UPLOAD_FOLDER'] = os.path.join(app.root_path, 'uploads')
     app.config['CKEDITOR_SERVE_LOCAL'] = True
 
