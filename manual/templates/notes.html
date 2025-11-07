@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+{% block title %}Manual Notes{% endblock %}
+
+{% block body %}
+<style>
+    .card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-5px) scale(1.02);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .category-header {
+        margin-top: 2rem;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #dee2e6;
+    }
+</style>
+<div class="container mt-4 pt-5">
+
+    <!-- Manual Notes Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Manual Notes</h2>
+        <a href="{{ url_for('manual.new_note') }}" class="btn btn-success">
+            <i class="bi bi-plus-lg"></i> Add Note
+        </a>
+    </div>
+
+    <!-- Notes List -->
+    {% if notes %}
+    <div class="row">
+        {% for note in notes %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        {{ note.get("title", "Untitled Note") }}
+                    </h5>
+                    <p class="card-text text-muted small mb-2">
+                        {{ note.get("created_at") }}
+                    </p>
+                    <div class="card-text overflow-hidden" style="max-height: 120px;">
+                        {{ note.get("content")|safe }}
+                    </div>
+                </div>
+                <div class="card-footer d-flex justify-content-between">
+                    <!-- Use loop.index or backend-generated ID -->
+                    <a href="{{ url_for('manual.edit_note', note_id=note._id|string) }}"
+                        class="btn btn-outline-success btn-sm">Edit</a>
+                    <form action="{{ url_for('manual.delete_note', note_id=note._id|string) }}"
+                        method="POST" style="display:inline;">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">No notes found. Click "Add Note" to create one.</div>
+    {% endif %}
+
+    <!-- Vulnerability Scanners & Exploitation -->
+    <h4 class="category-header">Vulnerability Scanners & Exploitation</h4>
+    <div class="row">
+        {% set vuln_tools = [
+        {"name": "OWASP ZAP", "desc": "Web application security scanner.", "url": "https://www.zaproxy.org/"},
+        {"name": "Burp Suite Community", "desc": "Web security testing toolkit.", "url":
+        "https://portswigger.net/burp"},
+        {"name": "Nikto", "desc": "Web server scanner.", "url": "https://cirt.net/Nikto2"},
+        {"name": "SQLMap", "desc": "Automated SQL injection tool.", "url": "http://sqlmap.org/"},
+        {"name": "Metasploit Framework", "desc": "Penetration testing framework.", "url":
+        "https://www.metasploit.com/"},
+        {"name": "OpenVAS", "desc": "Full-featured vulnerability scanner.", "url": "https://www.openvas.org/"},
+        {"name": "WPScan", "desc": "WordPress vulnerability scanner.", "url": "https://wpscan.com/"},
+        {"name": "JoomScan", "desc": "Joomla vulnerability scanner.", "url": "https://github.com/OWASP/joomscan"},
+        {"name": "Droopescan", "desc": "Scanner for Drupal, Silverstripe, and WordPress.", "url":
+        "https://github.com/droope/droopescan"},
+        {"name": "SearchSploit", "desc": "Exploit-DB local search tool.", "url": "https://www.exploit-db.com/"}
+        ] %}
+        {% for tool in vuln_tools %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">{{ tool.name }}</h5>
+                    <p class="card-text text-muted">{{ tool.desc }}</p>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ tool.url }}" target="_blank" class="btn btn-sm btn-success">
+                        Visit Website
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Network & Traffic Analysis -->
+    <h4 class="category-header">Network & Traffic Analysis</h4>
+    <div class="row">
+        {% set network_tools = [
+        {"name": "Nmap", "desc": "Network exploration tool and security scanner.", "url": "https://nmap.org/"},
+        {"name": "Wireshark", "desc": "Network protocol analyzer.", "url": "https://www.wireshark.org/"},
+        {"name": "TShark", "desc": "CLI version of Wireshark.", "url":
+        "https://www.wireshark.org/docs/man-pages/tshark.html"},
+        {"name": "Tcpdump", "desc": "Powerful command-line packet analyzer.", "url": "https://www.tcpdump.org/"},
+        {"name": "Zeek (Bro)", "desc": "Network analysis framework.", "url": "https://zeek.org/"},
+        {"name": "Aircrack-ng", "desc": "Wi-Fi security auditing suite.", "url": "https://www.aircrack-ng.org/"},
+        {"name": "Kismet", "desc": "Wireless network detector and sniffer.", "url": "https://www.kismetwireless.net/"}
+        ] %}
+        {% for tool in network_tools %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">{{ tool.name }}</h5>
+                    <p class="card-text text-muted">{{ tool.desc }}</p>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ tool.url }}" target="_blank" class="btn btn-sm btn-success">
+                        Visit Website
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Web Application Testing -->
+    <h4 class="category-header">Web Application Testing</h4>
+    <div class="row">
+        {% set web_tools = [
+        {"name": "Dirb", "desc": "Web content scanner.", "url": "https://dirb.sourceforge.net/"},
+        {"name": "Gobuster", "desc": "Directory and DNS brute-forcing tool.", "url": "https://github.com/OJ/gobuster"},
+        {"name": "Wfuzz", "desc": "Web application brute-forcing tool.", "url": "https://github.com/xmendez/wfuzz"},
+        {"name": "XSStrike", "desc": "Advanced XSS detection and exploitation tool.", "url":
+        "https://github.com/s0md3v/XSStrike"},
+        {"name": "Commix", "desc": "Automated command injection tool.", "url":
+        "https://github.com/commixproject/commix"},
+        {"name": "FFuF (Fuzz Faster U Fool)", "desc": "Fast web fuzzing tool.", "url": "https://github.com/ffuf/ffuf"},
+        {"name": "Dalfox", "desc": "Powerful XSS scanning tool.", "url": "https://github.com/hahwul/dalfox"}
+        ] %}
+        {% for tool in web_tools %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">{{ tool.name }}</h5>
+                    <p class="card-text text-muted">{{ tool.desc }}</p>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ tool.url }}" target="_blank" class="btn btn-sm btn-success">
+                        Visit Website
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- OSINT & Reconnaissance -->
+    <h4 class="category-header">OSINT & Reconnaissance</h4>
+    <div class="row">
+        {% set osint_tools = [
+        {"name": "Recon-ng", "desc": "Web reconnaissance framework for OSINT gathering.", "url":
+        "https://github.com/lanmaster53/recon-ng"},
+        {"name": "Amass", "desc": "DNS enumeration and network mapping tool.", "url":
+        "https://github.com/owasp-amass/amass"},
+        {"name": "Sublist3r", "desc": "Subdomain enumeration tool.", "url": "https://github.com/aboul3la/Sublist3r"},
+        {"name": "TheHarvester", "desc": "E-mail, subdomain, and name gathering tool.", "url":
+        "https://github.com/laramies/theHarvester"},
+        {"name": "OSINT Framework", "desc": "Collection of OSINT resources.", "url": "https://osintframework.com/"},
+        {"name": "Maltego", "desc": "Interactive link analysis for OSINT (Community Edition available).", "url":
+        "https://www.maltego.com/"},
+        {"name": "SpiderFoot", "desc": "Automated OSINT collection tool.", "url": "https://www.spiderfoot.net/"},
+        {"name": "Sherlock", "desc": "Hunt usernames across social networks.", "url":
+        "https://github.com/sherlock-project/sherlock"},
+        {"name": "PhoneInfoga", "desc": "Advanced phone number OSINT tool.", "url":
+        "https://github.com/sundowndev/phoneinfoga"}
+        ] %}
+        {% for tool in osint_tools %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">{{ tool.name }}</h5>
+                    <p class="card-text text-muted">{{ tool.desc }}</p>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ tool.url }}" target="_blank" class="btn btn-sm btn-success">
+                        Visit Website
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Password Cracking & Hash Analysis -->
+    <h4 class="category-header">Password Cracking & Hash Analysis</h4>
+    <div class="row">
+        {% set password_tools = [
+        {"name": "Hydra", "desc": "Password cracking tool for multiple protocols.", "url":
+        "https://github.com/vanhauser-thc/thc-hydra"},
+        {"name": "John the Ripper", "desc": "Password cracking tool.", "url": "https://www.openwall.com/john/"},
+        {"name": "Hashcat", "desc": "Advanced password recovery tool.", "url": "https://hashcat.net/hashcat/"},
+        {"name": "SecLists", "desc": "Collection of wordlists for security testing.", "url":
+        "https://github.com/danielmiessler/SecLists"},
+        {"name": "CeWL", "desc": "Custom wordlist generator from websites.", "url":
+        "https://github.com/digininja/CeWL"},
+        {"name": "CrackStation", "desc": "Massive precomputed hash lookup database.", "url":
+        "https://crackstation.net/"}
+        ] %}
+        {% for tool in password_tools %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">{{ tool.name }}</h5>
+                    <p class="card-text text-muted">{{ tool.desc }}</p>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ tool.url }}" target="_blank" class="btn btn-sm btn-success">
+                        Visit Website
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Forensics & Incident Response -->
+    <h4 class="category-header">Forensics & Incident Response</h4>
+    <div class="row">
+        {% set forensics_tools = [
+        {"name": "Autopsy", "desc": "Digital forensics platform.", "url": "https://www.autopsy.com/"},
+        {"name": "Volatility", "desc": "Memory forensics framework.", "url": "https://www.volatilityfoundation.org/"},
+        {"name": "The Sleuth Kit", "desc": "File system forensic analysis tool.", "url": "https://www.sleuthkit.org/"},
+        {"name": "GRR Rapid Response", "desc": "Incident response framework.", "url": "https://github.com/google/grr"},
+        {"name": "Lynis", "desc": "Security auditing tool for Unix/Linux.", "url": "https://cisofy.com/lynis/"}
+        ] %}
+        {% for tool in forensics_tools %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">{{ tool.name }}</h5>
+                    <p class="card-text text-muted">{{ tool.desc }}</p>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ tool.url }}" target="_blank" class="btn btn-sm btn-success">
+                        Visit Website
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Reverse Engineering & Malware Analysis -->
+    <h4 class="category-header">Reverse Engineering & Malware Analysis</h4>
+    <div class="row">
+        {% set reversing_tools = [
+        {"name": "Ghidra", "desc": "NSA's reverse engineering framework.", "url": "https://ghidra-sre.org/"},
+        {"name": "Radare2", "desc": "Advanced reverse engineering framework.", "url": "https://www.radare.org/"},
+        {"name": "Cutter", "desc": "GUI for Radare2.", "url": "https://cutter.re/"},
+        {"name": "YARA", "desc": "Malware identification tool.", "url": "https://virustotal.github.io/yara/"}
+        ] %}
+        {% for tool in reversing_tools %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">{{ tool.name }}</h5>
+                    <p class="card-text text-muted">{{ tool.desc }}</p>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ tool.url }}" target="_blank" class="btn btn-sm btn-success">
+                        Visit Website
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Miscellaneous Tools -->
+    <h4 class="category-header">Miscellaneous Tools</h4>
+    <div class="row">
+        {% set misc_tools = [
+        {"name": "Shodan CLI", "desc": "Search engine for Internet-connected devices.", "url":
+        "https://cli.shodan.io/"},
+        {"name": "Censys CLI", "desc": "Attack surface mapping tool.", "url": "https://censys.io/"},
+        {"name": "Bluelog", "desc": "Bluetooth discovery and logging tool.", "url": "https://github.com/MS3FGX/Bluelog"}
+        ] %}
+        {% for tool in misc_tools %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">{{ tool.name }}</h5>
+                    <p class="card-text text-muted">{{ tool.desc }}</p>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ tool.url }}" target="_blank" class="btn btn-sm btn-success">
+                        Visit Website
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

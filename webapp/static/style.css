@@ -1,0 +1,156 @@
+body {
+    /* background: linear-gradient(to right, #74ebd5, #acb6e5); */
+    background-color: white;
+    padding-top: 70px;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+    /* color: wheat; */
+}
+
+#spinner {
+    display: none;
+}
+/* Navbar */
+.navbar {
+    background-color: whitesmoke;
+    margin: 20px;
+    padding: 10px;
+    border-radius: 50px;
+
+}
+
+.navbar-brand {
+    font-weight: 500;
+    color: green;
+    font-size: 24px;
+    transition: 0.3s ease;
+}
+
+.login-button {
+    background-color: green;
+    color: white;
+    font-size: 14px;
+    padding: 8px 28px;
+    border-radius: 50px;
+    text-decoration: none;
+    transition: 0.3s background-color;
+}
+
+.login-button:hover {
+    background-color: #00bf39e7;
+}
+
+.navbar-toggler {
+    border: none;
+    font-size: 1.25rem;
+}
+
+.navbar-toggler:focus,
+.btn-close:focus {
+    box-shadow: none;
+    outline: none;
+}
+
+.nav-link {
+    color: grey;
+    font-weight: 500;
+    position: relative;
+}
+
+.nav-link:hover,
+.nav-link.acive {
+    color: black;
+}
+
+@media (min-width: 991px) {
+    .nav-link::before {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 2px;
+        background-color: green;
+        visibility: hidden;
+        transition: 0.3s ease-in-out;
+    }
+
+    .nav-link:hover::before{
+        width: 100%;
+        visibility: visible;
+    }
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Target container hover effect */
+.lift-on-hover {
+    transition: all 0.3s ease;
+}
+
+.lift-on-hover:hover {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+}
+
+/* Target container */
+.glass-box {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 1rem;
+}
+
+.glass-box {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 1rem;
+}
+
+/* Table */
+.glass-table {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-radius: 1rem;
+}
+
+.table {
+    border-collapse: separate;
+    border-spacing: 0 10px;
+}
+
+.table thead th {
+    background-color: rgba(255, 255, 255, 0.6);
+    border: none;
+    font-weight: bold;
+    text-align: center;
+}
+
+.table tbody tr {
+    background-color: rgba(255, 255, 255, 0.3);
+    border-radius: 12px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+}
+
+.table tbody td,
+.table tbody th {
+    border: none;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.table tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.5);
+    transition: 0.3s;
+}

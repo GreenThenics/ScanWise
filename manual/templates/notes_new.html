@@ -1,0 +1,134 @@
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Note - Manual Notes</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.min.css"
+        rel="stylesheet">
+    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/ckeditor5/35.4.0/ckeditor.min.js"></script> -->
+    <script src="https://cdn.ckeditor.com/ckeditor5/35.4.0/classic/ckeditor.js"></script>
+
+    <link href="static/style.css" rel="stylesheet">
+</head>
+{% extends "base.html" %}
+
+{% block body %}
+<div class="container mt-4 pt-5">
+    <h2>{{ "Edit" if note else "Create New" }} Note</h2>
+    <form id="noteForm" method="POST">
+        <div class="mb-3">
+            <label class="form-label">Title</label>
+            <input type="text" name="title" id="note_title" class="form-control" placeholder="Enter note title"
+                value="{{ note.title if note else '' }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Content</label>
+            <textarea id="note_content" name="note_content">{{ note.content|safe if note else '' }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-outline-success">
+            <i class="bi bi-save"></i> Save Note
+        </button>
+        <a href="{{ url_for('manual.notes') }}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script>
+    let editor
+    ClassicEditor
+        .create(document.querySelector('#note_content'), {
+            toolbar: {
+                items: [
+                    'heading', '|',
+                    'bold', 'italic', 'underline', '|',
+                    'link', 'bulletedList', 'numberedList', '|',
+                    'outdent', 'indent', '|',
+                    'blockQuote', 'insertTable', 'uploadImage', '|',
+                    'undo', 'redo'
+                ]
+            },
+            ckfinder: {
+                uploadUrl: '{{ url_for("manual.upload_image") }}'
+            },
+            heading: {
+                options: [
+                    { model: 'paragraph', title: 'Paragraph', class: 'ck-heading_paragraph' },
+                    { model: 'heading1', view: 'h1', title: 'Heading 1', class: 'ck-heading_heading1' },
+                    { model: 'heading2', view: 'h2', title: 'Heading 2', class: 'ck-heading_heading2' },
+                    { model: 'heading3', view: 'h3', title: 'Heading 3', class: 'ck-heading_heading3' }
+                ]
+            },
+            placeholder: 'Start writing your note content here...',
+            removePlugins: ['MediaEmbed']
+        })
+        .then(newEditor => {
+            editor = newEditor;
+        })
+        .catch(error => {
+            console.error('Error initializing CKEditor:', error);
+        });
+
+    document.getElementById('noteForm').addEventListener('submit', function () {
+        document.querySelector('#note_content').value = editor.getData();
+    });
+
+    document.getElementById('noteForm').addEventListener('submit', function (e) {
+        if (editor) {
+            const content = editor.getData();
+            console.log('Editor content:', content);
+            document.getElementById('note_content').value = content;
+
+            if (!content.trim()) {
+                e.preventDefault();
+                alert('Please add some content to your note.');
+                editor.editing.view.focus();
+                return false;
+            }
+        } else {
+            console.error('Editor not initialized');
+            e.preventDefault();
+            return false;
+        }
+
+        const title = document.getElementById('note_title').value.trim();
+        if (!title) {
+            e.preventDefault();
+            alert('Please enter a title for your note.');
+            document.getElementById('note_title').focus();
+            return false;
+        }
+        console.log('Form validation passed, submitting...');
+    });
+
+
+    function goBack() {
+        const hasContent = document.getElementById('note_title').value.trim() ||
+            (editor && editor.getData().trim());
+
+        if (hasContent) {
+            if (confirm('You have unsaved changes. Are you sure you want to leave?')) {
+                window.history.back();
+            }
+        } else {
+            window.history.back();
+        }
+    }
+
+    document.getElementById('noteForm').addEventListener('invalid', function (e) {
+        e.preventDefault();
+        const firstInvalid = this.querySelector(':invalid');
+        if (firstInvalid) {
+            firstInvalid.focus();
+            firstInvalid.classList.add('is-invalid');
+        }
+    }, true);
+
+    document.querySelectorAll('.form-control, .form-select').forEach(input => {
+        input.addEventListener('input', function () {
+            this.classList.remove('is-invalid');
+        });
+    });
+</script>
+{% endblock %}

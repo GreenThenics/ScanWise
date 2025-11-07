@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Edit Note{% endblock %}
+
+{% block body %}
+<div class="container mt-4 pt-5">
+    <h2>Edit Note</h2>
+    <form id="noteForm" method="POST">
+        <div class="mb-3">
+            <label for="note_title" class="form-label">Title</label>
+            <input type="text" name="title" id="note_title" class="form-control" value="{{ note.title }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="note_content" class="form-label">Content</label>
+            <textarea id="note_content" name="note_content">{{ note.content|safe }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-outline-success">Update Note</button>
+        <a href="{{ url_for('manual.notes') }}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>
+
+<script src="https://cdn.ckeditor.com/ckeditor5/39.0.2/classic/ckeditor.js"></script>
+<script>
+    let editor;
+
+    ClassicEditor
+        .create(document.querySelector('#note_content'))
+        .then(newEditor => { editor = newEditor; })
+        .catch(error => { console.error(error); });
+
+    document.getElementById('noteForm').addEventListener('submit', function () {
+        document.querySelector('#note_content').value = editor.getData();
+    });
+</script>
+{% endblock %}

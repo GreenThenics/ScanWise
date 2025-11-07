@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Home{%endblock%}
+
+<body>
+    {% block body %}
+    <div class="container-fluid d-flex justify-content-center my-5 pt-5">
+        <div class="glass-box lift-on-hover p-5 rounded shadow-lg w-100" style="max-width: 90%;">
+            <form id="form" method="POST" action="/">
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <label for="url" class="form-label fw-bold">URL</label>
+                        <input type="text" class="form-control" id="url" name="url" placeholder="https://example.com">
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <label for="ip" class="form-label fw-bold">IP Address</label>
+                        <input type="text" class="form-control" id="ip" name="ip" placeholder="192.168.1.1">
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <label for="port" class="form-label fw-bold">Port</label>
+                        <input type="number" class="form-control" id="port" name="port" placeholder="80">
+                    </div>
+                </div>
+                <div class="text-center">
+                    <button type="submit" class="btn btn-outline-success">Add Target</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="d-flex justify-content-center mt-3">
+        <div class="w-100" style="max-width: 500px;">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <div class="container my-5 d-flex justify-content-center">
+        <div class="glass-table lift-on-hover w-100 p-4 rounded shadow-lg">
+
+            {% if targets|length == 0 %}
+            <div class="alert alert-dark text-center" role="alert">
+                No records found. Fill your first record!
+            </div>
+            {% else %}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 modern-table">
+                    <thead>
+                        <tr>
+                            <th class="px-3 py-3">Sno</th>
+                            <th class="px-3 py-3">URL</th>
+                            <th class="px-3 py-3">IP</th>
+                            <th class="px-3 py-3">Port</th>
+                            <th class="px-3 py-3 text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for target in targets %}
+                        <tr class="table-row">
+                            <th scope="row" class="px-3 py-3">{{ loop.index }}</th>
+                            <td class="px-3 py-3">{{ target.URL }}</td>
+                            <td class="px-3 py-3">{{ target.IP }}</td>
+                            <td class="px-3 py-3">{{ target.Port }}</td>
+                            <td class="px-3 py-3 text-center">
+                                <a href="/update/{{ target.rno }}" class="btn btn-outline-success btn-sm">Update</a>
+                                <a href="/delete/{{ target.rno }}" class="btn btn-outline-danger btn-sm ms-2">Delete</a>
+                                <a href="/scan/{{ target.rno }}"
+                                    class="btn btn-outline-primary btn-sm ms-2 detailBtn">Quick Scan</a>
+                                <a href="/history/{{ target.rno }}"
+                                    class="btn btn-outline-secondary btn-sm ms-2">History</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <style>
+        /* Fix table container */
+        .glass-table {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 100%;
+            max-width: 100%;
+        }
+
+        /* Table styling */
+        .modern-table {
+            width: 100%;
+            table-layout: auto;
+            /* prevent fixed wide columns */
+            border-collapse: collapse;
+        }
+
+        /* Table Styling */
+        .modern-table thead {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            font-weight: bold;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .modern-table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .modern-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.01);
+        }
+
+        /* Lift hover effect */
+        .lift-on-hover {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .lift-on-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.querySelectorAll(".detailBtn").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                e.preventDefault();
+                const url = btn.getAttribute("href");
+                window.open(url, "_blank");
+            });
+        });
+    </script>
+    {%endblock%}
+</body>

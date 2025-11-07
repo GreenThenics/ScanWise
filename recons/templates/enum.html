@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block body %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+    <link href="/static/style.css" rel="stylesheet">
+    <title>ScanWise - {{title}}</title>
+</head>
+
+<div class="container py-5 my-3">
+        <h2 class="mb-4 text-center">Recon Toolkit</h2>
+
+        <form method="POST" enctype="multipart/form-data" onsubmit="showSpinner()"
+            class="glass-box lift-on-hover p-5 rounded shadow-lg w-100">
+            <div class="mb-3">
+                <label for="domain" class="form-label fw-bold">Domain</label>
+                <input type="text" class="form-control" id="domain" name="domain" placeholder="example.com"
+                    value="{{ domain or '' }}" required>
+            </div>
+
+            <div class="mb-4">
+                <input type="file" class="form-control mb-3" name="wordlist" accept=".txt">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <button type="submit" name="scan" value="subdomain" class="btn btn-outline-success">Subdomain
+                            Scan</button>
+                        <button type="submit" name="scan" value="dns" class="btn btn-outline-success">DNS Enum</button>
+                        <button type="submit" name="scan" value="tech-detect" class="btn btn-outline-success">Tech
+                            Detect</button>
+                    </div>
+                    <div class="d-flex">
+                        <button type="button" id="stop-scan" class="btn btn-outline-danger" style="display: none;">Stop Scan</button>
+                        <a href="{{ url_for('recons.clear') }}" class="btn btn-outline-secondary ms-2">Clear All</a>
+                    </div>
+                </div>
+            </div>
+
+            <div id="spinner" class="text-center mt-3" style="display: none;">
+                <div class="spinner-border text-info" role="status"></div>
+                <p class="mt-2">Scanning... Please wait</p>
+            </div>
+        </form>
+        <br/>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            <span class="text-danger">{{ message }}</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        {% if scan_error %}
+        <div class="alert alert-warning mt-3">{{ scan_error }}</div>
+        {% endif %}
+
+        {% if subdomains %}
+        <div class="mt-5">
+            <h4>Resolved Subdomains</h4>
+            <ul class="list-group">
+                {% for sub in subdomains %}
+                <li class="list-group-item">{{ sub }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if dns_results %}
+        <div class="mt-5">
+            <h4>DNS Records</h4>
+            {% for record, values in dns_results.items() %}
+            <div class="mb-3">
+                <strong>{{ record }} Record</strong>
+                <ul class="list-group">
+                    {% for value in values %}
+                    <li class="list-group-item">
+                        {% if 'error' in value|lower or 'timed out' in value|lower or 'no' in value|lower %}
+                        <span class="text-danger">{{ value }}</span>
+                        {% else %}
+                        {{ value }}
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if tech_result %}
+        <div class="mt-5">
+            <div class="mb-3">
+                <h5>Detected Technologies</h5>
+                <ul class="list-group">
+                    {% for tech in tech_result.technologies %}
+                    <li class="list-group-item">{{ tech }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="mb-3">
+                <h5>Detected Headers</h5>
+                <ul class="list-group">
+                    {% for key, val in tech_result.headers.items() %}
+                    <li class="list-group-item"><b>{{ key }}</b>: {{ val }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if subdomains or dns_results or tech_result %}
+        <div class="mt-4 text-center">
+            <button id="saveScanBtn" class="btn btn-success">Save Scan</button>
+        </div>
+        {% endif %}
+
+
+        {% if tech_error %}
+        <div class="alert alert-danger mt-3">{{ tech_error }}</div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q"
+        crossorigin="anonymous"></script>
+    <script>
+        function showSpinner() {
+            document.getElementById("spinner").style.display = "block";
+            document.getElementById("stop-scan").style.display = "block";
+        }
+
+        // Stop scan button handler
+        document.getElementById("stop-scan").addEventListener('click', function() {
+            fetch("{{ url_for('recons.stop_scan') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'scan stopped') {
+                    document.getElementById("spinner").style.display = "none";
+                    document.getElementById("stop-scan").style.display = "none";
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        });
+
+        // Clear form on page load if coming from back/forward navigation
+        document.addEventListener('DOMContentLoaded', function() {
+            if (performance.navigation.type === 2) {
+                document.getElementById("domain").value = "";
+                const fileInput = document.querySelector('input[type="file"]');
+                if (fileInput) fileInput.value = null;
+            }
+
+            // Clear form after successful submission
+            const form = document.querySelector('form');
+            form.addEventListener('submit', function() {
+                setTimeout(() => {
+                    if (performance.navigation.type !== 1) {
+                        form.reset();
+                    }
+                }, 1000);
+            });
+        });
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const saveBtn = document.getElementById("saveScanBtn");
+            if (saveBtn) {
+                saveBtn.addEventListener("click", () => {
+                    fetch("{{ url_for('recons.save_recon_scan') }}", {
+                        method: "POST",
+                        credentials: 'same-origin'
+                    })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert("✅ Recon scan saved to history!");
+                        } else {
+                            alert("❌ " + (data.error || "Failed to save scan."));
+                        }
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        alert("⚠️ Error saving scan.");
+                    });
+                });
+            }
+        });
+
+        // Prevent form resubmission
+        if (window.history.replaceState) {
+            window.history.replaceState(null, null, window.location.href);
+        }
+
+        // // Clear session data when leaving the page
+        window.addEventListener('beforeunload', function() {
+            fetch("{{ url_for('recons.clear_session') }}", {
+                method: 'POST',
+                credentials: 'same-origin'
+            });
+        });
+    </script>
+{% endblock %}

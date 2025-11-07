@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Scan History</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .scan-card {
+            transition: all 0.3s ease-in-out;
+            border: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 16px;
+        }
+
+        .scan-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+        }
+
+        .badge-vuln {
+            background-color: #dc3545;
+        }
+
+        .badge-safe {
+            background-color: #28a745;
+        }
+
+        .banner {
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+    <div class="container my-4">
+        <h2 class="mb-4">Scan History for {{ target.url }}</h2>
+
+        {% if scans %}
+            {% for scan in scans %}
+            <div class="card mb-4 scan-card">
+                <div class="card-body">
+                    {# --- PORT SCAN RESULTS --- #}
+                    {% if scan.open_ports %}
+                        <div class="mb-2">
+                            <strong>Open Ports:</strong>
+                            <ul class="list-group">
+                                {% for port in scan.open_ports %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Port {{ port.port }} - {{ port.service }}
+                                    {% if port.vulnerable %}
+                                        <span class="badge badge-vuln text-white">{{ port.vuln_note }}</span>
+                                    {% else %}
+                                        <span class="badge badge-safe text-white">Safe</span>
+                                    {% endif %}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+
+                    {# --- HEADERS (Recon) --- #}
+                    {% if scan.headers %}
+                        <div class="mt-3">
+                            <strong>Headers:</strong>
+                            <ul class="list-group">
+                                {% for key, value in scan.headers.items() %}
+                                <li class="list-group-item">
+                                    <strong>{{ key }}:</strong> {{ value }}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+
+                    {# --- VULNERABILITY SCANS --- #}
+                    {% if scan.results %}
+                        <div class="mt-3">
+                            <strong>Vulnerability Findings:</strong>
+                            <pre class="banner">{{ scan.results | tojson(indent=2) }}</pre>
+                        </div>
+                    {% endif %}
+
+                    {# --- MANUAL NOTES --- #}
+                    {% if scan.type == "manual_note" %}
+                        <div class="mt-3">
+                            <h6>{{ scan.title }}</h6>
+                            <div>{{ scan.content | safe }}</div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-warning">No scan history found.</div>
+        {% endif %}
+    </div>
+</body>
+
+</html>
